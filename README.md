@@ -31,6 +31,7 @@ Cada parada tiene su enlace: `/#sobre-mi`, `/#star-music`, `/#contacto`…
 - `scripts/`: preparan el modelo 3D, el mapa, el relieve y el grabado. Solo hacen falta si cambia el original.
 
 Un repo público nuevo aparece solo en el periódico. Para ocultarlo, añádelo a `HIDDEN_REPOS`.
+Con el repo conectado a Vercel, cada push a `main` publica la web.
 En Vercel las páginas se regeneran como máximo una vez por hora. `GITHUB_TOKEN` es opcional.
 
 Relieve del mapa: Terrain Tiles (USGS, NASA, NOAA, Gobierno de Canadá). El crédito debe seguir visible.

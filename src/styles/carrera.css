@@ -21,6 +21,16 @@ html {
   -webkit-tap-highlight-color: transparent;
   scrollbar-color: var(--oro) var(--tinta);
 }
+/* La barra de scroll solo sale en la meta. La escena mide siempre 100vw: la barra aparece encima y nada se mueve. */
+.js .track {
+  overflow-x: clip;
+}
+.js:not(:has([data-fin='true'])) {
+  scrollbar-width: none;
+}
+.js .escena {
+  width: 100vw;
+}
 ::selection {
   background: #ff2e6a;
   color: #fff;
