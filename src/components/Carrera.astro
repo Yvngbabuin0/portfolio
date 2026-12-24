@@ -1,0 +1,440 @@
+---
+import { ARROW_BOX, ARROW_CHALK, ARROW_INK } from '../data/flecha';
+// La página entera: el Stand rasga la barrera y detrás está la carrera, de San Diego a Nueva York.
+import '@fontsource/dela-gothic-one/400.css';
+import '@fontsource/holtwood-one-sc/400.css';
+import '@fontsource-variable/besley';
+import '@fontsource-variable/besley/wght-italic.css';
+import '../styles/carrera.css';
+import { EMAIL, GITHUB_URL, GITHUB_USER, HIDDEN_REPOS, LINKEDIN_URL, PRIVATE_PROJECTS, PROJECTS, REPO_COPY, SKILLS, SOFT_SKILLS, STARLESS_URL, TOOLS, UI, type Lang } from '../data/content';
+import { COAST, LAND, NEIGHBOURS, STATES, STOPS } from '../data/mapa';
+import snapshot from '../data/repos.snapshot.json';
+import { arrange, loadRepos } from '../lib/github';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = UI[lang];
+const other = lang === 'es' ? { lang: 'en', href: '/en/' } : { lang: 'es', href: '/' };
+
+// Los repos nuevos aparecen solos; si uno deja de ser público, se quita su enlace al código.
+const { repos } = await loadRepos({
+  user: GITHUB_USER,
+  fallback: snapshot,
+  token: import.meta.env.GITHUB_TOKEN ?? process.env.GITHUB_TOKEN,
+});
+const { main, rest } = arrange(repos, PROJECTS.flatMap((p) => p.repo ?? []), HIDDEN_REPOS);
+const codeOf = (p: (typeof PROJECTS)[number]) => p.code ?? main.find((r) => r.name === p.repo)?.html_url;
+const others = rest
+  .map((repo) => ({
+    name: REPO_COPY[repo.name]?.name?.[lang] ?? repo.name,
+    text: REPO_COPY[repo.name]?.text[lang] ?? repo.description,
+    url: repo.html_url,
+  }))
+  .slice(0, 6);
+const LEVEL = { A: 5, B: 4, C: 3, D: 2, E: 1 };
+/** Dónde va cada rótulo respecto a su parada. */
+const LABEL = [-46, 60, -54, 58, -30];
+const ASIDE = [0, 0, 0, 0, -56];
+const etapas = PROJECTS.slice(0, 5).map((project, i) => ({ ...project, stop: STOPS[i], n: i + 1 }));
+const route = STOPS.map((s, i) => {
+  if (!i) return `M${s.x} ${s.y}`;
+  const a = STOPS[i - 1];
+  const bend = (i % 2 ? -1 : 1) * 0.12;
+  const x = (a.x + s.x) / 2 - (s.y - a.y) * bend;
+  const y = (a.y + s.y) / 2 + (s.x - a.x) * bend;
+  return `Q${x.toFixed(1)} ${y.toFixed(1)} ${s.x} ${s.y}`;
+}).join('');
+const locale = lang === 'es' ? 'es-CL' : 'en-US';
+const number = (value: number, decimals = 0) =>
+  value.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals, useGrouping: 'always' });
+const money = (value: number) => `$${number(value)}`;
+const sumOf = (rows: { amount: number }[]) => rows.reduce((sum, row) => sum + row.amount, 0);
+const hexagon = (size: number | number[]) =>
+  Array.from({ length: 6 }, (_, i) => {
+    const r = typeof size === 'number' ? size : size[i];
+    const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
+    return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
+  }).join(' ');
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <meta name="theme-color" content="#17101f" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:image" content={new URL('/img/portada.jpg', Astro.url)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t.coverAlt} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_CL' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="es" href={new URL('/', Astro.url)} />
+    <link rel="alternate" hreflang="en" href={new URL('/en/', Astro.url)} />
+    <link rel="preload" href="/modelo/stand.bin" as="fetch" crossorigin media="(min-width: 600px) and (min-height: 600px)" />
+    <link rel="preload" href="/modelo/stand-ligero.bin" as="fetch" crossorigin media="(max-width: 599.98px), (max-height: 599.98px)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="saltar" href="#sobre-mi" data-ir="sobre-mi">{t.skip}</a>
+    <main class="track">
+      <div class="escena">
+        <section class="intro" aria-label={t.intro}>
+          <h1>Jordan Varas</h1>
+        </section>
+
+        <div class="escritorio" data-etapa="1">
+          <nav class="mapa" aria-label={t.stages}>
+            <svg class="relieve" viewBox="0 0 1600 1000" preserveAspectRatio="xMinYMid slice">
+              <path class="vecinos" d={NEIGHBOURS} />
+              <path class="tierra" d={LAND} />
+              <image href="/img/relieve.webp" x="0" y="-150" width="1600" height="1300" />
+              <path class="estados" d={STATES} />
+              <path class="orilla" d={COAST} />
+            </svg>
+            <svg class="trazo" viewBox="0 0 1600 1000" preserveAspectRatio="xMinYMid slice">
+              <path class="ruta halo" d={route} pathLength="1" />
+              <path class="ruta" d={route} pathLength="1" />
+              <path class="ruta nucleo" d={route} pathLength="1" />
+              {
+                STOPS.slice(5, 7).map((s, i) => (
+                  <g class="paso">
+                    <circle cx={s.x} cy={s.y} r="4.5" />
+                    <text x={i ? s.x + 6 : s.x} y={i ? s.y + 26 : s.y - 16}>{s.name}</text>
+                  </g>
+                ))
+              }
+              <g class="paso meta">
+                <circle cx={STOPS[7].x} cy={STOPS[7].y} r="8" />
+                <text x={STOPS[7].x - 14} y={STOPS[7].y - 20}>{t.finish}, New York</text>
+              </g>
+              {
+                etapas.map(({ id, name, stop, n }, i) => (
+                  <a href={`#${id}`} data-ir={id} class="etapa" style={`transform-origin:${stop.x}px ${stop.y}px`}>
+                    <circle class="toque" cx={stop.x} cy={stop.y} r="34" />
+                    <circle class="brillo" cx={stop.x} cy={stop.y} r="27" />
+                    <circle class="disco" cx={stop.x} cy={stop.y} r="16" />
+                    <text class="numero" x={stop.x} y={stop.y + 5.5}>{n}</text>
+                    <text class="nombre" x={stop.x + ASIDE[i]} y={stop.y + LABEL[i] - (LABEL[i] < 0 ? 4 : 0)}>{name[lang]}</text>
+                    <text class="ciudad" x={stop.x + ASIDE[i]} y={stop.y + LABEL[i] + (LABEL[i] < 0 ? 15 : 20)}>{stop.name}</text>
+                  </a>
+                ))
+              }
+            </svg>
+            <p class="credito">Relieve: Terrain Tiles<span> (USGS, NASA, NOAA, Gobierno de Canadá)</span></p>
+          </nav>
+          <div class="mundo" hidden aria-hidden="true"></div>
+
+          <header class="barra">
+            <strong>Jordan Varas</strong>
+            <span class="oficio">{t.role}</span>
+            <nav class="tramos" aria-label={t.jump}>
+              <ol class="m-0 flex list-none items-center p-0">
+                {etapas.map(({ id, name, n }) => (
+                  <li>
+                    <a href={`#${id}`} data-ir={id} title={name[lang]} aria-label={`${n}, ${name[lang]}`}>
+                      <b>{n}</b>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+            <nav class="menu" aria-label="Jordan Varas">
+              <a href="#sobre-mi" data-ir="sobre-mi">{t.about}</a>
+              <a href="#contacto" data-ir="contacto">{t.contact}</a>
+              <a class="perfil" href={GITHUB_URL}>GitHub<span>, {GITHUB_USER}</span></a>
+              <a href={other.href} lang={other.lang} hreflang={other.lang} aria-label={t.otherLang} data-idioma>{other.lang.toUpperCase()}</a>
+            </nav>
+          </header>
+
+          <ol class="lista">
+            {
+              etapas.map(({ id, name, stop, n }) => (
+                <li>
+                  <a href={`#${id}`} data-ir={id}>
+                    <b>{n}</b>
+                    <span>{name[lang]}</span>
+                    <i>{stop.name}</i>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+
+          <article id="sobre-mi" class="diario" data-parada="diario" aria-labelledby="sobre-mi-t">
+            <div class="cuerpo">
+              <div class="cabecera">
+                <p class="mancheta">{t.paper}</p>
+                <p class="folio"><span>{t.edition}</span><span>Chile</span><span>{t.price}</span></p>
+              </div>
+              <div class="portada">
+                <h2 id="sobre-mi-t">{t.headline}</h2>
+                <div class="cronica">
+                  <p>{t.story}</p>
+                  <p>
+                    {t.team[0]} <a href={STARLESS_URL}>Starless</a>{t.team[1]}
+                  </p>
+                </div>
+                <figure>
+                  <img src="/img/grabado.webp" width="1000" height="778" alt={t.engraving} />
+                  <figcaption>{t.caption}</figcaption>
+                </figure>
+              </div>
+              <div class="columnas">
+                <section class="parametros">
+                  <h3>{t.skills}</h3>
+                  <figure class="grafico">
+                    <svg class="hexagono" viewBox="-100 -100 200 200" aria-hidden="true">
+                      <circle r="78" class="aro" />
+                      <circle r="66" class="aro fino" />
+                      {[60, 48, 36, 24, 12].map((r) => (
+                        <polygon points={hexagon(r)} class="malla" />
+                      ))}
+                      {[0, 1, 2].map((i) => (
+                        <line x1="0" y1="-60" x2="0" y2="60" transform={`rotate(${i * 60})`} class="malla" />
+                      ))}
+                      <polygon class="valor" points={hexagon(SKILLS.map((skill) => LEVEL[skill.grade] * 12))} />
+                    </svg>
+                    <ul>
+                      {SKILLS.map((skill, i) => (
+                        <li class="nota" style={`--i:${i}`}>
+                          <b>{skill.grade}</b>
+                          <span>{skill.name[lang]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </figure>
+                </section>
+                <section>
+                  <h3>{t.soft}</h3>
+                  <dl>
+                    {SOFT_SKILLS.map((skill) => (
+                      <div>
+                        <dt>{skill.name[lang]}</dt>
+                        <dd>{skill.proof[lang]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+                <section>
+                  <h3>{t.tools}</h3>
+                  <dl class="tabla">
+                    {TOOLS.map((t) => (
+                      <div>
+                        <dt>{t.area[lang]}</dt>
+                        <dd>{t.items}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              </div>
+              <div class="columnas anuncios">
+                <section>
+                  <h3>{t.private}</h3>
+                  <p>{t.privateIntro}</p>
+                  <dl>
+                    {PRIVATE_PROJECTS.map((p) => (
+                      <div>
+                        <dt>{p.name}</dt>
+                        <dd>
+                          {p.text[lang]}
+                          {p.stack && <i> {p.stack}.</i>}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+                <section>
+                  <h3>{t.more}</h3>
+                  <dl>
+                    {others.map((repo) => (
+                      <div>
+                        <dt>
+                          <a href={repo.url}>{repo.name}</a>
+                        </dt>
+                        {repo.text && <dd>{repo.text}</dd>}
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              </div>
+              <p class="imprenta">
+                {t.colophon}
+              </p>
+            </div>
+          </article>
+
+          {
+            etapas.map((p) => (
+              <article id={p.id} class:list={['grieta', { retrato: p.image || p.meal || p.order || p.record }]} data-parada="grieta" aria-labelledby={`${p.id}-t`}>
+                <div class="cuerpo">
+                  <h2 id={`${p.id}-t`}>{p.name[lang]}</h2>
+                  {p.image && (
+                    <picture class="muestra">
+                      {p.image.still && <source srcset={p.image.still} media="(prefers-reduced-motion: reduce)" />}
+                      <img src={p.image.src} width={p.image.width} height={p.image.height} alt={p.image.alt[lang]} loading="lazy" />
+                    </picture>
+                  )}
+                  {p.order && (
+                    <figure class="ficha comanda">
+                      <p class="racion">
+                        <b>{t.orderOf} {p.order.customer}</b>
+                        <span>{t.pickup} {p.order.pickup}</span>
+                      </p>
+                      <ul class="pedido">
+                        {p.order.items.map((item) => (
+                          <li>
+                            <span>{item.units} × {item.name[lang]}</span>
+                            <span>{money(item.units * item.price)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p class="total">
+                        <span>{t.total}</span>
+                        <b>{money(p.order.items.reduce((sum, item) => sum + item.units * item.price, 0))}</b>
+                      </p>
+                      <ol class="estados">
+                        {p.order.states.map((state, i) => (
+                          <li class:list={{ hechoya: i <= p.order!.now }} aria-current={i === p.order!.now ? 'step' : undefined}>{state[lang]}</li>
+                        ))}
+                      </ol>
+                      <figcaption>{t.orderSample}</figcaption>
+                    </figure>
+                  )}
+                  {p.record && (
+                    <figure class="ficha registro">
+                      <p class="racion">
+                        <b>{p.record.title}</b>
+                        <span>{p.record.year}</span>
+                      </p>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th scope="col">{t.concept}</th>
+                            <th scope="col">{t.amount}</th>
+                            <th scope="col">{t.factor}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {p.record.amounts.map((row) => (
+                            <tr>
+                              <th scope="row">{row.concept}</th>
+                              <td>{number(row.amount)}</td>
+                              <td>{number(row.amount / sumOf(p.record!.amounts), 8)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                        <tfoot>
+                          <tr>
+                            <th scope="row">{t.sum}</th>
+                            <td>{number(sumOf(p.record.amounts))}</td>
+                            <td>{number(1, 8)}</td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                      <p class="sello">{p.record.stamp[lang]}</p>
+                      <figcaption>{t.recordSample}</figcaption>
+                    </figure>
+                  )}
+                  {p.meal && (
+                    <figure class="ficha plato">
+                      <p class="racion">
+                        <b>{p.meal.name[lang]}</b>
+                        <span>{p.meal.grams} g</span>
+                      </p>
+                      <p class="kcal">
+                        <b>{p.meal.kcal}</b> kcal
+                      </p>
+                      <dl>
+                        {p.meal.macros.map((m) => (
+                          <div style={`--parte:${m.share}`}>
+                            <dt>{m.name[lang]}</dt>
+                            <dd>{m.grams.toLocaleString(lang)} g</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <figcaption>{p.meal.source[lang]}</figcaption>
+                    </figure>
+                  )}
+                  <div class="relato">
+                    <p class="resumen">{p.text[lang]}</p>
+                    {p.points[lang].length > 0 && (
+                      <ul>
+                        {p.points[lang].map((point) => (
+                          <li>{point}</li>
+                        ))}
+                      </ul>
+                    )}
+                    <p class="hecho">
+                      {t.stage} {p.n}, {p.stop.name}. {t.madeWith} {p.stack}.
+                      {p.demo?.note && <span class="mt-2 block text-white not-italic">{p.demo.note[lang]}</span>}
+                    </p>
+                    <p class="enlaces">
+                      {p.demo && (
+                        <a class="principal" href={p.demo.url}>
+                          {p.demo.label[lang]}
+                        </a>
+                      )}
+                      {codeOf(p) && <a href={codeOf(p)}>{t.code}</a>}
+                    </p>
+                  </div>
+                </div>
+              </article>
+            ))
+          }
+          <p class="tajo" aria-hidden="true" lang="ja">ズバッ</p>
+
+          <article id="contacto" class="contacto" data-parada="contacto" aria-labelledby="contacto-t">
+            <div class="cuerpo">
+              <h2 id="contacto-t">{t.contactText}</h2>
+              <p class="enlaces">
+                {EMAIL && <a class="principal" href={`mailto:${EMAIL}`}>{EMAIL}</a>}
+                {EMAIL && <button type="button" data-copia={EMAIL} data-hecho={t.copied} aria-live="polite">{t.copy}</button>}
+                {LINKEDIN_URL && <a href={LINKEDIN_URL}>LinkedIn</a>}
+                <a class:list={{ principal: !EMAIL }} href={STARLESS_URL}>{t.contactStarless}</a>
+                <a href={GITHUB_URL}>{t.contactGithub}</a>
+              </p>
+              <p class="licencia">© 2026 Jordan Varas. <a href="/licencia.txt" rel="license">{t.license}</a></p>
+            </div>
+            <div class="vinilo" hidden></div>
+            <button class="flecha" type="button" aria-pressed="false" data-sonar={t.play} data-parar={t.stop}>
+              <svg viewBox={ARROW_BOX} aria-hidden="true">
+                <path class="tinta" d={ARROW_INK} />
+                <path class="tiza" fill-rule="evenodd" d={ARROW_CHALK} />
+              </svg>
+              <span class="oculto" lang="en">To Be Continued</span>
+              <small>{t.play}</small>
+            </button>
+          </article>
+        </div>
+
+        <canvas id="barrera" aria-hidden="true"></canvas>
+        <div class="ruidos" aria-hidden="true">
+        <p class="ruido izquierda" aria-hidden="true" lang="ja"><span>ゴ</span><span>ゴ</span><span>ゴ</span></p>
+        <p class="ruido derecha" aria-hidden="true" lang="ja"><span>ゴ</span><span>ゴ</span><span>ゴ</span></p>
+        </div>
+        <p class="rotulo" aria-hidden="true">
+          <span>
+            Stand<b>「Like You Do」</b>
+          </span>
+          <span>
+            {t.user}<b>Jordan Varas</b>
+          </span>
+        </p>
+      </div>
+    </main>
+    <script>
+      import '../scripts/carrera/main';
+    </script>
+  </body>
+</html>

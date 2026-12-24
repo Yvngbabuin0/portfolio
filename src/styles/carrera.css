@@ -1,0 +1,1482 @@
+@layer theme, base, utilities;
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities);
+
+:root {
+  --tinta: #17101f;
+  --papel: #fff;
+  --oro: #ffc21c;
+  --grito: 'Dela Gothic One', sans-serif;
+}
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+}
+html {
+  background: #7a3503;
+  color: var(--tinta);
+  font: 500 1rem / 1.45 'Besley Variable', Georgia, serif;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-color: var(--oro) var(--tinta);
+}
+::selection {
+  background: #ff2e6a;
+  color: #fff;
+}
+:focus-visible {
+  outline: 3px solid #ff2e6a;
+  outline-offset: 3px;
+}
+a {
+  color: inherit;
+}
+canvas {
+  display: none;
+  pointer-events: none;
+}
+.js {
+  .track {
+    height: 420vh;
+  }
+  .escena {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: clip;
+  }
+  canvas {
+    position: absolute;
+    display: block;
+    top: 0;
+    left: 0;
+  }
+  #barrera {
+    width: 100%;
+    height: 100%;
+    z-index: 30;
+    /* Hasta que llega la luz de verdad. */
+    background: linear-gradient(90deg, #7a3503, #f0a012 30%, #ffe58f 50%, #f0a012 70%, #7a3503);
+  }
+}
+.listo #barrera {
+  background: none;
+}
+/* Ya en el escritorio, el Stand va sobre el mapa y detrás de la barra y las fichas. */
+.dentro #barrera {
+  z-index: 4;
+}
+
+/* Solo aparece con el teclado. */
+.saltar {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  padding: 0.7rem 1.1rem;
+  background: var(--tinta);
+  color: #fff;
+  font-weight: 700;
+}
+.saltar:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Entrada */
+.intro {
+  h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.ruidos {
+  display: none;
+}
+.js .ruidos {
+  position: absolute;
+  inset: 0;
+  z-index: 33;
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+}
+.js .intro {
+  position: absolute;
+  inset: 0;
+  z-index: 33;
+  pointer-events: none;
+}
+.ruido {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  font: 400 clamp(1.9rem, 5vw, 5rem) / 1 var(--grito);
+  color: var(--tinta);
+  -webkit-text-stroke: 0.14em #ffe9a8;
+  paint-order: stroke fill;
+}
+.ruido span:nth-child(2) {
+  transform: translateX(-0.28em) scale(1.18);
+}
+.ruido span:nth-child(3) {
+  transform: translateX(0.1em) scale(1.42);
+  margin-top: 0.16em;
+}
+.izquierda {
+  top: 9%;
+  left: 5%;
+  transform: rotate(9deg);
+}
+.derecha {
+  top: 7%;
+  right: 5%;
+  transform: rotate(-8deg);
+}
+
+/* El rótulo de presentación del Stand */
+.rotulo {
+  display: none;
+}
+.js .rotulo {
+  position: absolute;
+  inset: auto 4vw 11%;
+  z-index: 33;
+  display: flex;
+  justify-content: space-between;
+  opacity: 0;
+  color: #fff;
+  font-size: 1.15rem;
+  font-style: italic;
+  font-weight: 700;
+  -webkit-text-stroke: 5px var(--tinta);
+  paint-order: stroke fill;
+  pointer-events: none;
+}
+.rotulo b {
+  display: block;
+  color: var(--oro);
+  font: 400 clamp(1.35rem, 2.9vw, 2.9rem) / 1.1 var(--grito);
+  -webkit-text-stroke-width: 0.24em;
+}
+.rotulo span:first-child {
+  transform: translateX(calc(var(--entra, 0) * -12vw));
+}
+.rotulo span:last-child {
+  text-align: right;
+  transform: translateX(calc(var(--entra, 0) * 12vw));
+}
+
+/* Escritorio: relieve real, y cada etapa cambia todos los colores a la vez. */
+.escritorio {
+  --mar: #0a7d78;
+  --tierra: #ffc4d4;
+  --realce: #ff2e6a;
+  --luz: #ff9ad6;
+  --noche: var(--tinta);
+  --panel: #fff;
+  --texto: var(--tinta);
+  --suave: #4b4157;
+  --linea: rgb(23 16 31 / 0.28);
+  position: relative;
+  background: var(--mar);
+  color: var(--texto);
+}
+.escritorio[data-etapa='2'] {
+  --mar: #43219c;
+  --tierra: #ffd447;
+  --realce: #e0266f;
+  --luz: #6ff0e6;
+}
+.escritorio[data-etapa='3'] {
+  --mar: #b2183f;
+  --tierra: #93e6d3;
+  --realce: #5b2bd0;
+  --luz: #ffd24a;
+}
+.escritorio[data-etapa='4'] {
+  --mar: #1656c4;
+  --tierra: #ffb489;
+  --realce: #c2184f;
+  --luz: #ff9a7a;
+}
+.escritorio[data-etapa='5'] {
+  --mar: #5c1a6b;
+  --tierra: #b9ec62;
+  --realce: #d8275c;
+  --luz: #a8f04d;
+}
+.js .escritorio {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.mapa {
+  position: relative;
+  overflow: hidden;
+}
+.mapa svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+@media (min-width: 900px) {
+  .mapa svg {
+    aspect-ratio: 1.9;
+  }
+}
+.js .mapa {
+  position: absolute;
+  inset: 0;
+}
+.js .mapa svg {
+  height: 100%;
+  aspect-ratio: auto;
+  transform-origin: 0 0;
+}
+.mapa path {
+  fill: none;
+  stroke-linejoin: round;
+}
+.mapa .trazo {
+  position: absolute;
+  inset: 0;
+}
+.mapa .relieve {
+  isolation: isolate;
+  background: var(--mar);
+}
+/* El relieve aclara y oscurece el color que tiene debajo. */
+.mapa image {
+  mix-blend-mode: hard-light;
+}
+.mapa .tierra {
+  fill: var(--tierra);
+}
+.mapa .vecinos {
+  fill: color-mix(in oklab, var(--mar), var(--tierra) 34%);
+}
+.mapa .estados {
+  stroke: var(--tinta);
+  stroke-width: 0.8;
+  opacity: 0.26;
+}
+.mapa .orilla {
+  stroke: var(--tinta);
+  stroke-width: 1.3;
+  opacity: 0.7;
+}
+.mapa .ruta {
+  stroke: var(--realce);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.mapa .halo {
+  stroke: #fff;
+  stroke-width: 8.5;
+}
+.mapa .nucleo {
+  display: none;
+}
+.js .mapa .ruta {
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--llega, 1));
+}
+.mapa text {
+  text-anchor: middle;
+  fill: var(--texto);
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 5.5;
+  stroke-linejoin: round;
+}
+/* En la última etapa el Stand apunta justo por aquí: sin rótulo se le ve el dedo. */
+.paso {
+  transition: opacity 0.3s;
+}
+.js [data-etapa='5'] .paso:not(.meta) {
+  opacity: 0;
+}
+.paso circle {
+  fill: #fff;
+  stroke: var(--tinta);
+  stroke-width: 2;
+}
+.paso text,
+.ciudad {
+  font-size: 14.5px;
+  font-style: italic;
+  font-weight: 650;
+}
+.meta circle {
+  fill: var(--oro);
+}
+.etapa {
+  cursor: pointer;
+  outline: none;
+}
+.toque {
+  fill: transparent;
+}
+.brillo {
+  fill: var(--realce);
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.disco {
+  fill: #fff;
+  stroke: var(--tinta);
+  stroke-width: 2;
+  transition: fill 180ms ease-out;
+}
+.mapa .numero {
+  font-size: 16px;
+  font-weight: 700;
+  stroke: none;
+}
+.mapa .nombre {
+  font-size: 18px;
+  font-weight: 700;
+}
+.etapa:hover .brillo,
+.etapa[aria-current] .brillo {
+  opacity: 0.34;
+}
+.etapa:focus-visible .brillo {
+  opacity: 0.8;
+}
+.etapa:hover .disco,
+.etapa:focus-visible .disco,
+.etapa[aria-current] .disco {
+  fill: var(--realce);
+}
+.etapa:hover .numero,
+.etapa:focus-visible .numero,
+.etapa[aria-current] .numero {
+  fill: #fff;
+}
+.credito {
+  position: absolute;
+  z-index: 5;
+  right: 0.9rem;
+  bottom: 0.5rem;
+  color: #fff;
+  text-shadow: 0 0 4px var(--tinta), 0 0 2px var(--tinta);
+  font-size: 0.75rem;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem 1.1rem;
+  padding: 0.5rem 1rem;
+  background: var(--noche);
+  color: #fff;
+}
+.barra strong {
+  font: 400 1.05rem var(--grito);
+  white-space: nowrap;
+}
+.barra .menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+/* La ruta en pequeño: por qué etapa vas, y un toque para saltar a otra. */
+.tramos {
+  margin-inline: auto 1.5rem;
+}
+.tramos li + li::before {
+  width: 1rem;
+  height: 2px;
+  background: rgb(255 255 255 / 0.45);
+  content: '';
+}
+.tramos li {
+  display: flex;
+  align-items: center;
+}
+.barra .tramos a {
+  text-decoration: none;
+}
+.tramos b {
+  display: grid;
+  width: 1.6rem;
+  height: 1.6rem;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 0.6);
+  border-radius: 50%;
+  font-size: 0.875rem;
+  line-height: 1;
+  transition:
+    background-color 200ms ease-out,
+    color 200ms ease-out;
+}
+.tramos a:hover b {
+  border-color: #fff;
+}
+.tramos a[aria-current] b {
+  border-color: var(--luz);
+  background: var(--luz);
+  color: var(--tinta);
+}
+.barra .menu a[aria-current] {
+  text-decoration-color: var(--luz);
+  text-decoration-thickness: 3px;
+}
+html:not(.js) :is(.tramos, [data-copia]) {
+  display: none;
+}
+.barra a {
+  display: flex;
+  white-space: nowrap;
+  min-height: 2.5rem;
+  align-items: center;
+  text-underline-offset: 0.25em;
+}
+.js .barra {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 6;
+}
+@media (min-width: 900px) {
+  .js .barra {
+    padding-inline: 1.5rem;
+  }
+  .js .credito {
+    right: auto;
+    left: 1.5rem;
+  }
+}
+
+/* Lista de etapas: solo sin JavaScript, cuando no hay viaje. */
+.lista {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+.js .lista {
+  display: none;
+}
+.lista a {
+  display: grid;
+  min-height: 3.4rem;
+  grid-template-columns: 2.4rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid var(--linea);
+  padding: 0.4rem 1rem;
+  background: var(--panel);
+  text-decoration: none;
+}
+.lista b {
+  display: grid;
+  height: 2.2rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tinta);
+  color: #fff;
+}
+.lista span {
+  font-weight: 700;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.enlaces :is(a, button) {
+  display: grid;
+  min-height: 2.9rem;
+  place-items: center;
+  border: 2px solid currentColor;
+  padding-inline: 1.2rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.enlaces button {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.enlaces :is(a, button):active {
+  scale: 0.97;
+}
+
+/* Grieta: el proyecto se lee dentro del rasgón, sin caja. */
+.grieta {
+  background: #140b1e;
+  color: #fff;
+}
+.js .grieta {
+  background: none;
+}
+.grieta .cuerpo {
+  display: grid;
+  gap: 1rem 2rem;
+  padding: 1.5rem;
+}
+.js .grieta .cuerpo {
+  padding: 0;
+}
+.grieta h2 {
+  font: 400 clamp(2rem, 4.5vw, 4.4rem) / 1.02 var(--grito);
+  text-wrap: balance;
+}
+.relato {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+.resumen {
+  font-size: clamp(1.05rem, 1.45vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.relato ul {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0;
+  list-style: none;
+}
+.relato li {
+  position: relative;
+  padding-left: 1.5rem;
+  line-height: 1.4;
+}
+/* La estrella de Starless. */
+.relato li::before {
+  content: '';
+  position: absolute;
+  top: 0.22em;
+  left: 0;
+  width: 0.95em;
+  height: 0.95em;
+  background: var(--luz);
+  clip-path: polygon(50% 0, 63% 34%, 100% 37%, 71% 60%, 81% 97%, 50% 76%, 19% 97%, 29% 60%, 0 37%, 37% 34%);
+}
+.hecho {
+  color: var(--luz);
+  font-style: italic;
+}
+.muestra {
+  display: block;
+  overflow: hidden;
+  /* Viñeta cortada en diagonal, como la grieta. */
+  clip-path: polygon(5% 0, 100% 3%, 95% 100%, 0 96%);
+}
+.muestra img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Fichas de ejemplo, impresas en el mismo papel que el periódico. */
+.ficha {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1.1rem 1.3rem;
+  background: #efe3c4;
+  color: var(--tinta);
+  rotate: -1.5deg;
+}
+.racion {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 3px double var(--tinta);
+  padding-bottom: 0.35rem;
+  font-size: 1.05rem;
+}
+.racion span,
+.total span {
+  white-space: nowrap;
+}
+.kcal {
+  font-weight: 700;
+}
+.kcal b {
+  font: 400 clamp(2.6rem, 5vw, 4.6rem) / 1 'Holtwood One SC', serif;
+}
+.plato dl {
+  display: grid;
+  gap: 0.5rem;
+}
+.plato dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.plato dt {
+  font-weight: 700;
+}
+/* Cuánto pone cada macro en las calorías. */
+.plato dl div::after {
+  width: 100%;
+  height: 0.5rem;
+  background: linear-gradient(var(--realce), var(--realce)) 0 0 / calc(var(--parte) * 100%) 100% no-repeat rgb(23 16 31 / 0.16);
+  content: '';
+}
+.ficha figcaption {
+  font-size: 0.875rem;
+  font-style: italic;
+}
+.ficha :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+/* Comanda: el pie va cortado a sierra, como sale de la caja. */
+.comanda {
+  padding-bottom: 1.7rem;
+  rotate: 1.5deg;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 0.9rem 100%;
+}
+.pedido {
+  display: grid;
+  gap: 0.35rem;
+}
+.pedido li,
+.total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.total {
+  align-items: baseline;
+  border-top: 1px solid var(--tinta);
+  padding-top: 0.4rem;
+  font-weight: 700;
+}
+.total b {
+  font: 400 clamp(1.7rem, 3vw, 2.7rem) / 1 'Holtwood One SC', serif;
+}
+.estados {
+  display: flex;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.estados li {
+  flex: 1 1 auto;
+  border-top: 0.4rem solid rgb(23 16 31 / 0.18);
+  padding-top: 0.3rem;
+}
+.estados .hechoya {
+  border-color: var(--realce);
+}
+.estados [aria-current] {
+  font-weight: 800;
+}
+/* Hoja de registro: rayada, con el sello de la auditoría. */
+.registro {
+  position: relative;
+}
+.registro table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.registro :is(th, td) {
+  border-bottom: 1px solid rgb(23 16 31 / 0.3);
+  padding: 0.3rem 0 0.3rem 0.6rem;
+  text-align: right;
+}
+.registro :is(th, td):first-child {
+  padding-left: 0;
+  text-align: left;
+}
+.registro thead th {
+  font-size: 0.875rem;
+}
+.registro tfoot :is(th, td) {
+  border-bottom: 3px double var(--tinta);
+  font-weight: 800;
+}
+.sello {
+  justify-self: end;
+  border: 3px double var(--realce);
+  padding: 0.25rem 0.7rem;
+  color: var(--realce);
+  font-weight: 800;
+  rotate: -4deg;
+}
+.grieta .principal {
+  border-color: var(--luz);
+  background: var(--luz);
+  color: var(--tinta);
+}
+.grieta .enlaces a:hover {
+  border-color: #fff;
+  background: #fff;
+  color: var(--tinta);
+}
+/* El tiempo parado: los colores del mapa, al revés. */
+.mundo {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: invert(1) hue-rotate(200deg) saturate(1.3);
+  pointer-events: none;
+}
+.mundo[hidden] {
+  display: none;
+}
+.tajo {
+  display: none;
+}
+@media (min-width: 900px) {
+  /* Abajo, para no tapar los puños. */
+  .js .tajo[data-ataque='3'] {
+    top: 76%;
+    left: 7%;
+  }
+}
+.js .tajo {
+  position: absolute;
+  top: 16%;
+  left: 47%;
+  z-index: 11;
+  display: block;
+  color: #fff;
+  /* Los gritos largos, más pequeños: siempre caben. */
+  font: 400 min(clamp(4rem, 11vw, 11rem), calc(50vw / var(--letras, 3))) / 1 var(--grito);
+  -webkit-text-stroke: 0.12em var(--tinta);
+  paint-order: stroke fill;
+  opacity: 0;
+  rotate: -9deg;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Sobre mí: la portada de un periódico del oeste. */
+.diario {
+  --linea: rgb(23 16 31 / 0.55);
+  background: #efe3c4;
+  hyphens: auto;
+}
+.diario .cuerpo {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem 1.6rem 1.2rem;
+}
+.mancheta {
+  font: 400 clamp(1.45rem, 4.1vw, 3.5rem) / 1.1 'Holtwood One SC', serif;
+  text-align: center;
+}
+.folio {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.4rem;
+  border-block: 3px double var(--tinta);
+  padding-block: 0.2rem;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+.portada {
+  display: grid;
+  gap: 0.8rem 1.8rem;
+}
+.portada h2 {
+  font: 800 clamp(1.8rem, 3.1vw, 2.75rem) / 1.06 'Besley Variable', serif;
+  hyphens: none;
+  text-wrap: balance;
+}
+.cronica {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+.cronica p:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font: 400 3.3em / 0.8 'Holtwood One SC', serif;
+}
+.diario figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1.5px solid var(--tinta);
+}
+.diario figcaption {
+  margin-top: 0.3rem;
+  font-size: 0.875rem;
+  font-style: italic;
+}
+.columnas {
+  display: grid;
+  gap: 1.2rem;
+  border-top: 3px double var(--tinta);
+  padding-top: 0.8rem;
+}
+.columnas h3 {
+  font: 800 1.2rem / 1.15 'Besley Variable', serif;
+  hyphens: none;
+  text-wrap: balance;
+}
+.columnas section {
+  font-size: 0.9375rem;
+  line-height: 1.38;
+}
+.columnas section > p {
+  margin-top: 0.2rem;
+  font-style: italic;
+}
+.columnas dl {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.columnas dt {
+  font-weight: 750;
+}
+.columnas dd {
+  margin: 0;
+}
+.tabla div {
+  border-top: 1px solid var(--linea);
+  padding-top: 0.4rem;
+}
+.imprenta {
+  border-top: 1px solid var(--linea);
+  padding-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-style: italic;
+  text-align: center;
+}
+.diario a {
+  text-underline-offset: 0.2em;
+}
+.diario a:hover {
+  background: var(--tinta);
+  color: #efe3c4;
+}
+
+.grafico {
+  position: relative;
+  width: 14rem;
+  margin: 0.4rem auto 0;
+}
+.hexagono {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.hexagono * {
+  fill: none;
+  stroke: var(--suave);
+}
+.hexagono .aro {
+  stroke-width: 1.4;
+}
+.hexagono .fino,
+.hexagono .malla {
+  stroke-width: 0.8;
+}
+.hexagono .valor {
+  fill: color-mix(in srgb, var(--realce), transparent 45%);
+  stroke: var(--tinta);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.grafico ul {
+  padding: 0;
+  list-style: none;
+}
+.nota {
+  --a: calc(var(--i) * 60deg - 90deg);
+  position: absolute;
+  top: 7rem;
+  left: 7rem;
+  display: grid;
+  justify-items: center;
+  translate: calc(-50% + cos(var(--a)) * 5.7rem) calc(-1.1rem + sin(var(--a)) * 5.7rem);
+}
+.nota b {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border: 1.5px solid var(--tinta);
+  border-radius: 50%;
+  background: #efe3c4;
+  font: 400 1.15rem / 1 'Holtwood One SC', serif;
+}
+.nota span {
+  padding-inline: 0.2rem;
+  background: #efe3c4;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Meta: la escena se detiene y la flecha anuncia que sigue. */
+.contacto {
+  padding: 1.5rem;
+}
+.contacto .cuerpo {
+  display: grid;
+  gap: 1.1rem;
+}
+.contacto h2 {
+  font: 400 clamp(2rem, 4.2vw, 4rem) / 1.06 var(--grito);
+  text-wrap: balance;
+}
+.contacto .enlaces :is(a, button) {
+  border-color: var(--tinta);
+  background: #fff;
+  color: var(--tinta);
+}
+.contacto .enlaces .principal {
+  background: var(--oro);
+  font-size: 1.15rem;
+}
+.contacto .enlaces :is(a, button):hover {
+  background: var(--tinta);
+  color: #fff;
+}
+.licencia {
+  font-size: 0.875rem;
+}
+.licencia a {
+  text-underline-offset: 0.2em;
+}
+.flecha {
+  position: relative;
+  display: block;
+  width: min(100%, 37rem);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-family: inherit;
+  cursor: pointer;
+}
+.flecha svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.flecha .tinta {
+  fill: #12100e;
+}
+.flecha .tiza {
+  fill: #fff;
+}
+.flecha:hover .tiza {
+  fill: var(--oro);
+}
+/* Va bajo el astil, a la derecha de la punta. */
+.flecha .oculto {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+.flecha small {
+  position: absolute;
+  top: 81%;
+  left: 14%;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  -webkit-text-stroke: 0.25em #12100e;
+  paint-order: stroke fill;
+}
+/* El vídeo de Yes, encima del texto de la meta. */
+.vinilo {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  left: 0;
+  width: min(100%, 22.25rem);
+  height: 12.55rem;
+  border: 3px solid var(--tinta);
+  background: var(--tinta);
+}
+/* Se carga escondido durante la última etapa, para que la canción arranque al momento. */
+.js .vinilo {
+  visibility: visible;
+}
+.js .vinilo[hidden] {
+  display: block;
+  visibility: hidden;
+}
+/* La flecha entra de golpe, con el bajo. */
+.js [data-final] .contacto .flecha {
+  --turno: 0ms;
+}
+/* En pantallas bajas el texto deja sitio al vídeo. */
+@media (min-width: 900px) and (max-height: 760px) {
+  .contacto h2 {
+    font-size: min(4.2vw, 5.6vh);
+  }
+  .flecha {
+    width: 28rem;
+  }
+}
+/* En móviles normales tapa el título mientras suena, y en los muy bajos también el correo. */
+@media (max-width: 899px) and (max-height: 780px) {
+  .vinilo {
+    bottom: calc(100% - 9rem);
+    z-index: 1;
+  }
+}
+@media (max-height: 600px) {
+  .vinilo {
+    top: 0;
+    bottom: auto;
+    z-index: 1;
+  }
+}
+.vinilo iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* Los textos entran por turnos cuando la parada se abre, y se van juntos y deprisa. */
+.js :is(.grieta, .contacto) :is(h2, .muestra, .ficha, .resumen, .relato li, .hecho, .enlaces, .licencia, .flecha) {
+  opacity: 0;
+  transition:
+    opacity 140ms ease-out,
+    transform 140ms ease-out;
+}
+.js [data-abierta='true'] :is(h2, .muestra, .ficha, .resumen, .relato li, .hecho, .enlaces, .licencia, .flecha) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms ease-out var(--turno, 0ms),
+    transform 620ms cubic-bezier(0.16, 1, 0.3, 1) var(--turno, 0ms);
+}
+.js .muestra,
+.js .ficha,
+.js .resumen {
+  --turno: 90ms;
+}
+.js .relato li {
+  --turno: calc(150ms + var(--fila, 0) * 55ms);
+}
+.js .relato li:nth-child(2) {
+  --fila: 1;
+}
+.js .relato li:nth-child(3) {
+  --fila: 2;
+}
+.js .relato li:nth-child(4) {
+  --fila: 3;
+}
+.js .hecho {
+  --turno: 330ms;
+}
+.js .enlaces {
+  --turno: 390ms;
+}
+.js .contacto :is(.enlaces, .licencia) {
+  --turno: 160ms;
+}
+.js .contacto .flecha {
+  --turno: 300ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Salen despedidos desde la garra, que está a la derecha. */
+  .js :is(.grieta, .contacto):not([data-abierta='true']) {
+    h2 {
+      transform: translateX(3.5rem) skewX(-9deg);
+    }
+    :is(.resumen, .relato li, .hecho, .enlaces) {
+      transform: translateX(1.6rem);
+    }
+    :is(.muestra, .ficha) {
+      transform: translateX(2.4rem) scale(0.94) rotate(2deg);
+    }
+    .flecha {
+      transform: translateX(-115%);
+    }
+  }
+  /* El fotograma final: un destello y todo queda en sepia. */
+  .js .escritorio[data-fin='true']::after {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    background: #fff6dc;
+    opacity: 0;
+    content: '';
+    pointer-events: none;
+    animation: destello 420ms ease-out;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Las estadísticas crecen desde el centro cuando el periódico se posa. */
+  .js .valor {
+    transform: scale(0);
+  }
+  .js [data-abierta='true'] .valor {
+    transform: none;
+    transition: transform 900ms cubic-bezier(0.16, 1, 0.3, 1) 450ms;
+  }
+}
+@keyframes destello {
+  from {
+    opacity: 0.8;
+  }
+}
+.escena:has([data-fin='true']) :is(.mapa, #barrera) {
+  filter: sepia(0.92) saturate(1.15) contrast(1.05);
+}
+
+/* En la meta solo queda la ruta, sin nombres que estorben. */
+[data-fin='true'] .mapa :is(text, .etapa, .paso) {
+  opacity: 0;
+}
+
+/* El periódico tapa el pie del mapa. */
+.js .escritorio:has(.diario:not([inert])) .credito {
+  opacity: 0;
+}
+
+.js [data-parada] {
+  position: absolute;
+  visibility: hidden;
+}
+.js .grieta {
+  z-index: 10;
+  overflow: clip;
+}
+.js .diario {
+  z-index: 3;
+  transform-origin: 50% 42vh;
+  box-shadow: 0 26px 60px rgb(23 16 31 / 0.55);
+}
+.js .contacto {
+  z-index: 10;
+  padding: 0;
+}
+.js .licencia {
+  color: #fff;
+  font-weight: 650;
+  -webkit-text-stroke: 0.3em var(--tinta);
+  paint-order: stroke fill;
+}
+.js .licencia a {
+  color: inherit;
+}
+.js .contacto h2 {
+  color: #fff;
+  -webkit-text-stroke: 0.2em var(--tinta);
+  paint-order: stroke fill;
+}
+@media (min-width: 900px) {
+  .js .grieta {
+    top: 53.5%;
+    left: 9.5vw;
+    display: grid;
+    width: 54vw;
+    height: 72%;
+    align-content: safe center;
+    translate: 0 -50%;
+  }
+  .grieta h2 {
+    grid-column: 1 / -1;
+  }
+  .muestra,
+  .ficha {
+    align-self: center;
+  }
+  .grieta.retrato .cuerpo {
+    grid-template-columns: 1.12fr 1fr;
+  }
+  .grieta:not(.retrato) {
+    h2 {
+      font-size: clamp(2.6rem, 5.4vw, 5.6rem);
+    }
+    .relato {
+      max-width: 44rem;
+      gap: 1.2rem;
+      font-size: 1.15rem;
+    }
+    .resumen {
+      font-size: clamp(1.25rem, 1.8vw, 1.7rem);
+    }
+  }
+  .js .diario {
+    top: 5.4rem;
+    left: 3vw;
+    width: min(69vw, 72rem);
+  }
+  .portada {
+    grid-template-columns: 1.12fr 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .portada figure {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .columnas {
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: 0;
+  }
+  .columnas.anuncios {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .columnas section + section {
+    margin-left: 1.1rem;
+    border-left: 1px solid var(--linea);
+    padding-left: 1.1rem;
+  }
+  .js .contacto {
+    bottom: 3rem;
+    left: 3vw;
+    width: min(50rem, 60vw);
+  }
+}
+@media (max-width: 899px) {
+  .izquierda {
+    top: 7%;
+  }
+  .derecha {
+    top: 6%;
+  }
+  .js .rotulo {
+    inset-inline: 1rem;
+    bottom: 4.5rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    text-align: center;
+  }
+  .js .rotulo span:last-child {
+    text-align: center;
+  }
+  .js .barra {
+    flex-wrap: wrap;
+  }
+  .barra .menu {
+    gap: 0 1rem;
+    margin-left: auto;
+  }
+  .oficio {
+    order: 3;
+    margin-top: -0.5rem;
+    font-size: 0.875rem;
+  }
+  .tramos {
+    order: 4;
+    margin: -0.5rem 0 0 auto;
+  }
+  .tramos li + li::before {
+    width: 0.35rem;
+  }
+  /* El enlace a GitHub está también en el contacto. */
+  .barra .perfil {
+    display: none;
+  }
+  .credito {
+    right: auto;
+    left: 1rem;
+    font-size: 0.6875rem;
+  }
+  .credito span {
+    display: none;
+  }
+  .js .grieta {
+    top: 6.2rem;
+    left: 1.6rem;
+    width: calc(100% - 3.2rem);
+    height: calc(80% - 6.4rem);
+    display: grid;
+    align-content: safe center;
+  }
+  .grieta .cuerpo {
+    gap: 0.7rem;
+  }
+  .grieta h2 {
+    font-size: 1.75rem;
+  }
+  .grieta .cuerpo {
+    gap: 0.5rem;
+  }
+  .relato {
+    font-size: 0.9375rem;
+  }
+  .resumen {
+    font-size: 1rem;
+    line-height: 1.34;
+  }
+  .hecho {
+    line-height: 1.3;
+  }
+  .hecho span {
+    margin-top: 0.25rem;
+  }
+  /* En el móvil este botón puede caer sobre el Stand. */
+  .grieta .enlaces a:not(.principal, :hover) {
+    background: rgb(23 14 34 / 0.82);
+  }
+  .grieta .enlaces a {
+    min-height: 2.75rem;
+  }
+  /* El total ya dice bastante: los estados se ven en pantallas anchas. */
+  .estados {
+    display: none;
+  }
+  .ficha {
+    gap: 0.25rem;
+    padding: 0.45rem 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .ficha figcaption {
+    font-size: 0.8125rem;
+  }
+  .comanda {
+    padding-bottom: 1.1rem;
+  }
+  .pedido {
+    gap: 0.1rem;
+  }
+  .total b {
+    font-size: 1.35rem;
+  }
+  .registro :is(th, td) {
+    padding-block: 0.12rem;
+  }
+  /* El sello comparte fila con el pie. */
+  .registro {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .registro :is(.racion, table) {
+    grid-column: 1 / -1;
+  }
+  .registro figcaption {
+    grid-area: 3 / 1;
+  }
+  .sello {
+    grid-area: 3 / 2;
+    padding: 0.1rem 0.4rem;
+    font-size: 0.8125rem;
+  }
+  /* En el móvil la ficha va en dos filas, para dejar sitio al texto. */
+  .plato {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.2rem 1.1rem;
+    padding: 0.5rem 0.9rem;
+  }
+  .plato :is(.racion, figcaption) {
+    grid-column: 1 / -1;
+  }
+  .racion {
+    font-size: 0.9375rem;
+  }
+  .plato dl {
+    gap: 0.15rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .plato dl div::after {
+    display: none;
+  }
+  .plato figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.2;
+  }
+  .muestra {
+    max-height: 5rem;
+  }
+  .relato {
+    gap: 0.6rem;
+  }
+  .relato ul {
+    gap: 0.25rem;
+  }
+  .relato li {
+    line-height: 1.32;
+  }
+  .js .tajo {
+    top: 30%;
+    left: 12%;
+  }
+  .js .diario {
+    top: 5.6rem;
+    left: 0.7rem;
+    z-index: 5;
+    width: calc(100% - 1.4rem);
+  }
+  .diario .cuerpo {
+    padding-inline: 1.1rem;
+  }
+  .js .contacto {
+    inset: auto 1rem max(2.1rem, env(safe-area-inset-bottom));
+  }
+  .flecha small {
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1140px) {
+  .oficio {
+    white-space: nowrap;
+  }
+  .barra .menu {
+    flex-wrap: nowrap;
+    gap: 1rem;
+  }
+  .barra .perfil span {
+    display: none;
+  }
+}
+
+@media (max-width: 389px) {
+  .js .barra {
+    column-gap: 0.6rem;
+    padding-inline: 0.8rem;
+  }
+  .barra strong {
+    font-size: 0.875rem;
+  }
+  .barra .menu {
+    gap: 0 0.7rem;
+    font-size: 0.875rem;
+  }
+  .oficio {
+    display: none;
+  }
+  .tramos {
+    margin-inline: 0;
+  }
+  .contacto h2 {
+    font-size: 1.6rem;
+  }
+  .contacto .enlaces {
+    gap: 0.5rem;
+  }
+  .contacto .enlaces :is(a, button) {
+    min-height: 2.6rem;
+    padding-inline: 0.8rem;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js .ruido span {
+    animation: temblor 260ms steps(2) infinite alternate;
+  }
+  .js .ruido span:nth-child(2) {
+    animation-delay: -90ms;
+  }
+  .js .ruido span:nth-child(3) {
+    animation-delay: -170ms;
+  }
+}
+@keyframes temblor {
+  to {
+    translate: 0.03em -0.04em;
+  }
+}
