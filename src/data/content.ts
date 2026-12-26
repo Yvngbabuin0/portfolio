@@ -369,6 +369,7 @@ export const UI = {
     copied: 'Copiado',
     license: 'Úsalo dándome crédito',
     play: '▶ Roundabout, de Yes',
+    unmute: '♪ Toca para que suene',
     stop: '■ Parar la música',
   },
   en: {
@@ -424,6 +425,7 @@ export const UI = {
     copied: 'Copied',
     license: 'Reuse it with credit',
     play: '▶ Roundabout, by Yes',
+    unmute: '♪ Tap to hear it',
     stop: '■ Stop the music',
   },
 } as const;

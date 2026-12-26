@@ -34,8 +34,8 @@ export function createFinale(desktop: HTMLElement, calm: MediaQueryList) {
   let waited = 0;
   let replay = false;
 
-  // El navegador solo deja sonar si ya se ha pulsado algo, y en pantallas muy bajas el vídeo taparía el correo.
-  const allowed = () => !declined && !calm.matches && !short.matches && Boolean(navigator.userActivation?.hasBeenActive);
+  // En pantallas muy bajas el vídeo taparía el correo.
+  const allowed = () => !declined && !calm.matches && !short.matches;
 
   function run(from: number, sound: boolean) {
     running = true;
@@ -88,6 +88,7 @@ export function createFinale(desktop: HTMLElement, calm: MediaQueryList) {
   addEventListener('scrollend', () => (jumping = false));
 
   song.arrow.addEventListener('click', () => {
+    if (song.silent()) return song.unmute();
     declined = song.on();
     if (declined) song.stop();
     // Con la flecha se repite el final entero, esta vez con música.

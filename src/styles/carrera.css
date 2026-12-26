@@ -1051,6 +1051,13 @@ html:not(.js) :is(.tramos, [data-copia]) {
   height: 100%;
   border: 0;
 }
+/* Mientras está en silencio, tocar el vídeo le da sonido en vez de pausarlo. */
+.vinilo.mudo {
+  cursor: pointer;
+}
+.vinilo.mudo iframe {
+  pointer-events: none;
+}
 /* Los textos entran por turnos cuando la parada se abre, y se van juntos y deprisa. */
 .js :is(.grieta, .contacto) :is(h2, .muestra, .ficha, .resumen, .relato li, .hecho, .enlaces, .licencia, .flecha) {
   opacity: 0;
