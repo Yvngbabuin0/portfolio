@@ -99,7 +99,14 @@ async function start() {
     last = now;
     const before = shown;
     const led = finale.step(real, shown, journey.marks(track.offsetHeight - height));
-    const goal = led ?? target();
+    let goal = led ?? target();
+    if (led === undefined && !calm.matches) {
+      // El scroll espera a que cada parada se haya enseñado.
+      const [least, most] = journey.bounds(shown);
+      const kept = clamp(goal, least, most);
+      if (Math.abs(kept - goal) > 1) scrollTo({ top: kept, behavior: 'instant' });
+      goal = kept;
+    }
     if (led !== undefined) {
       shown = led;
       scrollTo({ top: led, behavior: 'instant' });
@@ -290,11 +297,14 @@ async function start() {
     wake();
   });
   addEventListener('scroll', wake, { passive: true });
+  // Quien mueve la página por su cuenta deja el salto del menú a medias.
+  for (const type of ['wheel', 'touchstart', 'keydown']) addEventListener(type, () => journey.head(), { passive: true });
   document.addEventListener('visibilitychange', () => (last = 0));
   for (const link of journey.links)
     link.addEventListener('click', (event) => {
       event.preventDefault();
       finale.jump();
+      journey.head(link.dataset.ir);
       history.replaceState(null, '', `#${link.dataset.ir}`);
       scrollTo({ top: journey.find(link.dataset.ir!), behavior: calm.matches ? 'instant' : 'smooth' });
     });

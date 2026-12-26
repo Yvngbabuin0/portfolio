@@ -17,6 +17,8 @@ const back = (x: number) => {
   return 1 + 2.1 * k ** 3 + 1.1 * k * k;
 };
 
+/** Lo que se queda quieta una parada recién abierta, para que nadie se la pase sin verla. */
+const LOOK = 0.45;
 /** Segundos hasta que la meta se congela. */
 const STOP = 0.8;
 
@@ -97,6 +99,12 @@ export function createJourney(desktop: HTMLElement) {
   let cried = -1;
   let asked = false;
   let before = 0;
+  /** Las paradas que ya se han enseñado enteras. */
+  const seen = new Set<number>();
+  /** A qué parada lleva un enlace del menú: las de en medio ni se abren ni frenan. */
+  let heading = -1;
+  /** Segundos que tarda cada parada en abrirse del todo. */
+  const whole = (i: number) => (legs[i].kind === 'diario' ? 1.05 : ATTACKS[i - 1].hit + ATTACKS[i - 1].wait + 0.62);
   const beats: Beat[] = parts.map(() => ({ on: false, t: 9, from: 0, level: 0, leaving: false }));
 
   return {
@@ -132,7 +140,7 @@ export function createJourney(desktop: HTMLElement) {
         beat.t += dt;
         const inside = y > one.there + height * 0.1 && (one.kind === 'contacto' || y < one.closing + height * 0.1);
         // Si se pasa de largo no se abre, y una grieta espera a que se cierre la anterior.
-        const ready = still || (speed < height * 2.4 && !beats.some((other, j) => j !== i && other.level > 0.02));
+        const ready = still || (speed < height * 2.4 && (heading < 0 || heading === i) && !beats.some((other, j) => j !== i && other.level > 0.02));
         if (inside !== beat.on && (!inside || ready)) {
           beat.on = inside;
           beat.from = beat.level;
@@ -140,6 +148,8 @@ export function createJourney(desktop: HTMLElement) {
           beat.t = inside && beat.level > 0.05 && one.kind === 'grieta' ? ATTACKS[i - 1].hit + ATTACKS[i - 1].wait - 0.01 : 0;
           if (inside ? beat.level < 0.05 : beat.level > 0.95) beat.leaving = !inside;
         }
+        if (beat.on && heading === i) heading = -1;
+        if (beat.on && one.kind !== 'contacto' && (still || beat.t > whole(i) + LOOK)) seen.add(i);
         const { t, from } = beat;
         if (still) beat.level = beat.on ? 1 : 0;
         else if (!beat.on) beat.level = from * (1 - Math.min(t / (one.kind === 'diario' ? 0.6 : 0.38), 1) ** 2);
@@ -172,11 +182,11 @@ export function createJourney(desktop: HTMLElement) {
       const place = (i: number) => (i <= 0 ? 0 : i >= legs.length - 1 ? 1 : stops[i - 1]);
       const along = near === 0 ? 0 : mix(place(near - 1), place(near), go);
       const point = road.getPointAtLength(along * length);
-      const whole = wide ? { x: anchor[0] / unit, y: (anchor[1] - drop) / unit } : { x: near === 0 ? 330 : 800, y: 470 };
+      const full = wide ? { x: anchor[0] / unit, y: (anchor[1] - drop) / unit } : { x: near === 0 ? 330 : 800, y: 470 };
       const aloof = near === 0 ? 1 : near === 1 ? 1 - go : near === legs.length - 1 ? go : 0;
       const z = (1 + (struck >= 0 ? 0.035 * Math.exp(-struck * 5) : 0)) * (near === 0 ? 1 : near === 1 ? mix(1, zoom, go) : near === legs.length - 1 ? mix(zoom, 1, go) : zoom - Math.sin(go * Math.PI) * 0.28);
-      const x = mix(point.x, whole.x, aloof) * unit;
-      const v = mix(point.y, whole.y, aloof) * unit + drop;
+      const x = mix(point.x, full.x, aloof) * unit;
+      const v = mix(point.y, full.y, aloof) * unit + drop;
       const left = Math.min(0, Math.max(anchor[0] - x * z + shake[0], width - 1600 * unit * z));
       const top = Math.min(-drop * z, Math.max(anchor[1] - v * z + shake[1], height - (drop + 1000 * unit) * z));
       if (moved !== y || jolt) {
@@ -249,7 +259,7 @@ export function createJourney(desktop: HTMLElement) {
       if (sphere > 0) world.style.clipPath = `circle(${sphere * Math.hypot(width, height) * 1.05}px at ${wide ? 78 : 76}% ${wide ? 40 : 74}%)`;
 
       // Qué hace el Stand: espera con el impulso cogido, golpea y se queda en la pose de la etapa.
-      const arriving = near > 0 && leg.kind === 'grieta' && y > leg.there - height * 0.12 && y < leg.opened && !beats[near].on;
+      const arriving = near > 0 && leg.kind === 'grieta' && y > leg.there - height * 0.12 && y < leg.opened && !beats[near].on && speed < height * 2.4 && (heading < 0 || heading === near);
       let act: PoseName = near === 0 && !beats[0].leaving ? 'salida' : 'vuelo';
       let pace = 5;
       if (cut >= 0) {
@@ -272,6 +282,20 @@ export function createJourney(desktop: HTMLElement) {
       // Al cerrarse o al reabrirse a medias no hay ataque, solo la forma del hueco.
       const kind = cut >= 0 ? cut : Math.max(1, legs.findIndex((one, i) => one.kind === 'grieta' && beats[i].level > 0.001));
       return { rift: { box, open } as Rift, frozen: end, act, pace, flash, lunge, kind, since: fresh ? struck : 99, halted: stopped && struck < 0 && struck > 0.25 - hit };
+    },
+
+    /** Un enlace del menú va directo a su parada. Sin nombre, el scroll vuelve a mandar. */
+    head(id?: string) {
+      heading = legs.findIndex((one) => one.part.id === id);
+    },
+    /** Entre qué puntos puede moverse el scroll: no se pasa una parada sin enseñarla ni se corta un ataque. */
+    bounds(y: number): [number, number] {
+      if (heading >= 0) return [0, Infinity];
+      const end = (one: Leg) => Math.max(y, one.closing + height * 0.05);
+      const busy = legs.findIndex((one, i) => one.kind !== 'contacto' && beats[i].on && beats[i].t < whole(i));
+      const next = legs.findIndex((one, i) => one.kind !== 'contacto' && !seen.has(i) && y < one.closing + height * 0.1);
+      const hold = next < 0 ? Infinity : y > legs[next].opened + height * 0.06 ? end(legs[next]) : legs[next].opened + height * 0.06;
+      return busy < 0 ? [0, hold] : [Math.min(y, legs[busy].there + height * 0.12), Math.min(hold, end(legs[busy]))];
     },
 
     /** El punto del scroll donde una parada ya se lee. */
